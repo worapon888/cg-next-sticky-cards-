@@ -1,95 +1,123 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/all";
+import { ReactLenis } from "@studio-freight/react-lenis";
+
+gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger);
+
+const Card = ({ title, copy, index }) => {
+  return (
+    <div className="card" id={`card-${index + 1}`}>
+      <div className="card-inner">
+        <div className="card-content">
+          <h1>{title}</h1>
+          <p>{copy}</p>
+        </div>
+        <div className="card-img">
+          <img src={`/assets/card-${index + 1}.jpeg`} alt={title} />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const cards = [
+    {
+      title: "Brand Foundation",
+      copy: " The heart of your company’s story. It shapes your vision, values, and voice, ensuring a clear and powerful impact in every, interaction.",
+    },
+    {
+      title: "Design Identity",
+      copy: "Your brand's visual fingerprint. It crafts a distinctive look that sparks recognition and builds emotional connections with your audience.",
+    },
+    {
+      title: "Digital Presence",
+      copy: "Our web solutions combine cutting-edge design and seamless functionality to create experiences that captivate and inspire your audience.",
+    },
+    {
+      title: "Product Design",
+      copy: "We craft user-first products that are both functional and visually appealing, delivering solutions that leave a lasting impression.",
+    },
+  ];
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+  const container = useRef();
+
+  useGSAP(
+    () => {
+      const cards = gsap.utils.toArray(".card");
+
+      ScrollTrigger.create({
+        trigger: cards[0],
+        start: "top 35%",
+        endTrigger: cards[cards.length - 1],
+        end: "top 30%",
+        pin: ".intro",
+        pinSpacing: false,
+      });
+
+      cards.forEach((card, index) => {
+        const isLastCard = index === cards.length - 1;
+        const cardInner = card.querySelector(".card-inner");
+
+        if (!isLastCard) {
+          ScrollTrigger.create({
+            trigger: card,
+            start: "top 35%",
+            endTrigger: ".outro",
+            end: "top 65%",
+            pin: true,
+            pinSpacing: false,
+          });
+
+          gsap.to(cardInner, {
+            y: `-${(cards.length - index) * 14}vh`,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              start: "top 35%",
+              endTrigger: ".outro",
+              end: "top 65%",
+              scrub: true,
+            },
+          });
+        }
+      });
+
+      return () => {
+        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      };
+    },
+    { scope: container }
+  );
+
+  return (
+    <ReactLenis root>
+      <div className="app" ref={container}>
+        <section className="hero">
+          <img src="./assets/hero.jpeg" alt="" />
+        </section>
+
+        <section className="intro">
+          <h1>
+            Creating standout brands for startups that bring joy and leave
+            lasting impressions.
+          </h1>
+        </section>
+
+        <section className="cards">
+          {cards.map((card, index) => (
+            <Card key={index} {...card} index={index} />
+          ))}
+        </section>
+
+        <section className="outro">
+          <h1>Let’s build a brand that leaves a mark.</h1>
+        </section>
+      </div>
+    </ReactLenis>
   );
 }
